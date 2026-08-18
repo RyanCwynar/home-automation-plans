@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Automation Shopping List</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --text: #1c1c1c;
+    --muted: #6b6b6b;
+    --border: #e5e3de;
+    --accent: #2f6b4f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15161a;
+      --surface: #1d1e23;
+      --text: #eceae4;
+      --muted: #9a9a9a;
+      --border: #2c2d33;
+      --accent: #7fd1a8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header {
+    padding: 40px 0 20px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    color: var(--muted);
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  h2 {
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 36px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .card img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+    background: var(--border);
+  }
+  .card .info { flex: 1; min-width: 0; }
+  .card .name {
+    font-weight: 600;
+    font-size: 0.98rem;
+    margin: 0 0 2px;
+  }
+  .card .meta {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0 0 6px;
+  }
+  .card a.buy {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .card a.buy:hover { text-decoration: underline; }
+  .note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .note strong { color: var(--text); }
+  .status-have {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 1px 8px;
+    margin-left: 6px;
+  }
+  footer {
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Home Automation Shopping List</h1>
+  <p>Router, smart switches, breaker control, LED lighting, and shades — parts list with links.</p>
+</header>
+
+<h2>Networking</h2>
+<div class="card">
+  <img src="photos/router-flint2.jpg" alt="">
+  <div class="info">
+    <p class="name">GL.iNet GL-MT6000 (Flint 2) Wi-Fi 6 Router — qty 2</p>
+    <p class="meta">$169.99 each · one as main router, one as an Ethernet-backhauled access point for full coverage</p>
+    <a class="buy" href="https://www.amazon.com/dp/B0CP7S3117">View on Amazon →</a>
+  </div>
+</div>
+
+<h2>Switches &amp; dimmers</h2>
+<div class="card">
+  <img src="photos/dimmer-shelly-plus-wall.jpg" alt="">
+  <div class="info">
+    <p class="name">Shelly Plus Wall Dimmer UL</p>
+    <p class="meta">$32.99 · in-wall retrofit dimmer switch, Wi-Fi + Bluetooth, no hub required</p>
+    <a class="buy" href="https://www.amazon.com/dp/B0BLZ79G4Q">View on Amazon →</a>
+  </div>
+</div>
+
+<h2>Breaker panel control</h2>
+<div class="card">
+  <img src="photos/relay-shelly-pro-2pm.jpg" alt="">
+  <div class="info">
+    <p class="name">Shelly Pro 2PM DIN-rail Relay</p>
+    <p class="meta">$119.99 · 2-channel, 25A, Wi-Fi + LAN, mounts directly on a DIN-rail panel</p>
+    <a class="buy" href="https://www.amazon.com/dp/B0B4HHMP6B">View on Amazon →</a>
+  </div>
+</div>
+
+<h2>LED lighting</h2>
+<div class="card">
+  <img src="photos/led-pautix-rgb-addressable.jpg" alt="">
+  <div class="info">
+    <p class="name">Pautix RGB Smart IC COB Strip</p>
+    <p class="meta">$36.99 · individually addressable, color/animated effects</p>
+    <a class="buy" href="https://www.amazon.com/dp/B0C36FLGM9">View on Amazon →</a>
+  </div>
+</div>
+<div class="card">
+  <div class="info">
+    <p class="name">Pautix CCT Smart IC COB Strip</p>
+    <p class="meta">$39.55 · individually addressable, tunable white 2700–6500K, no RGB</p>
+    <a class="buy" href="https://www.amazon.com/dp/B0DWXGQ2CQ">View on Amazon →</a>
+  </div>
+</div>
+<div class="card">
+  <img src="photos/wled-controller-gledopto-elite6.jpg" alt="">
+  <div class="info">
+    <p class="name">GLEDOPTO Elite 6-Channel WLED Controller</p>
+    <p class="meta">$33.99 · drives multiple LED strip runs from one controller, Ethernet + Wi-Fi</p>
+    <a class="buy" href="https://www.amazon.com/dp/B0H6FSNVGW">View on Amazon →</a>
+  </div>
+</div>
+
+<h2>Compute</h2>
+<div class="note">
+  <strong>Mac Mini (M4)</strong> — for local AI model inference and running the house server. Config (M4 vs M4 Pro, RAM/storage) still TBD. Buy direct from apple.com.
+</div>
+
+<h2>Roller shades</h2>
+<div class="note">
+  Shades communicate over 433MHz RF. Plan is an ESP32 + 433MHz transceiver to capture and replay the existing remote codes. <span class="status-have">already have the parts</span>
+</div>
+
+<h2>Windows</h2>
+<div class="note">
+  Ceramic window film (not dyed/metallic) at 50–70% visible light transmission for the large windows.
+</div>
+
+<footer>
+  Living document — items and links may change.
+</footer>
+
+</div>
+</body>
+</html>
