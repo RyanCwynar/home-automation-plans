@@ -1,12 +1,17 @@
 // Buildless Lit — no bundler, no npm, straight from the CDN as an ES module.
 import { LitElement, html, css, nothing } from 'https://cdn.jsdelivr.net/gh/lit/dist@3/core/lit-core.min.js';
 import { survey, counts, loads, ceilings, architectures, parts, decisions, schedule } from './data.js';
+import { locale, t, ui, applyStatic } from './i18n.js';
 
 /* -------------------------------------------------------------------------
-   One shared reactive value: how many dimmable circuits this house has.
-   It is our biggest uncertainty (≈45, counted off the switch symbols), and it
-   drives the module count, the architecture costs and the grand total — so it
-   is worth being able to move it and watch everything follow.
+   Two shared reactive values.
+
+   `store.circuits` — how many dimmable circuits this house has. It is our
+   biggest uncertainty (≈45, counted off the switch symbols) and it drives the
+   module count, the architecture costs and the grand total, so it is worth
+   being able to move it and watch everything follow.
+
+   `locale` (from i18n.js) — which language the page is in.
    ------------------------------------------------------------------------- */
 const store = {
   circuits: survey.circuits,
@@ -19,14 +24,15 @@ const store = {
   subscribe(fn) { this._subs.add(fn); return () => this._subs.delete(fn); },
 };
 
-/** Mixin: re-render whenever the shared circuit count changes. */
-class StoreElement extends LitElement {
+/** Base: re-render on a circuit-count change and on a language change. */
+class ReactiveElement extends LitElement {
   connectedCallback() {
     super.connectedCallback();
-    this._unsub = store.subscribe(() => this.requestUpdate());
+    const rerender = () => this.requestUpdate();
+    this._unsubs = [store.subscribe(rerender), locale.subscribe(rerender)];
   }
   disconnectedCallback() {
-    this._unsub?.();
+    this._unsubs?.forEach((fn) => fn());
     super.disconnectedCallback();
   }
 }
@@ -34,8 +40,34 @@ class StoreElement extends LitElement {
 const usd = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const usd0 = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
+/* ------------------------------------------------------------ language -- */
+class AfLang extends ReactiveElement {
+  static styles = css`
+    :host { display:flex; justify-content:flex-end; padding-top:22px; }
+    .switcher { display:inline-flex; border:1px solid var(--rule); border-radius:4px; overflow:hidden; }
+    button {
+      font-family:Archivo,sans-serif; font-size:.72rem; font-weight:600; letter-spacing:.06em;
+      text-transform:uppercase; padding:6px 13px; cursor:pointer; border:0;
+      background:var(--sheet); color:var(--ink-3);
+    }
+    button + button { border-left:1px solid var(--rule); }
+    button:hover { color:var(--ink); }
+    button[aria-pressed="true"] { background:var(--accent); color:#fff; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  `;
+  render() {
+    const cur = locale.current;
+    return html`
+      <div class="switcher" role="group" aria-label=${t(ui.langLabel)}>
+        <button @click=${() => locale.set('en')} aria-pressed=${cur === 'en'} lang="en">English</button>
+        <button @click=${() => locale.set('es')} aria-pressed=${cur === 'es'} lang="es">Español</button>
+      </div>`;
+  }
+}
+customElements.define('af-lang', AfLang);
+
 /* ---------------------------------------------------------------- counts -- */
-class AfCounts extends LitElement {
+class AfCounts extends ReactiveElement {
   static styles = css`
     :host { display: block; }
     .counts { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
@@ -51,21 +83,21 @@ class AfCounts extends LitElement {
     return html`<div class="counts">${counts.map((c) => html`
       <div class="count">
         <span class="n">${c.n}${c.unit ? html`<small>${c.unit}</small>` : nothing}</span>
-        <span class="k">${c.k}</span>
+        <span class="k">${t(c.k)}</span>
       </div>`)}</div>`;
   }
 }
 customElements.define('af-counts', AfCounts);
 
 /* ----------------------------------------------------------------- loads -- */
-class AfLoads extends StoreElement {
+class AfLoads extends ReactiveElement {
   static properties = { ceiling: { type: Number } };
   constructor() { super(); this.ceiling = ceilings.inwall; }
   static styles = css`
     :host { display:block; }
     .head { font-family:Archivo,sans-serif; font-size:.85rem; color:var(--ink-3); margin:0 0 20px; }
     .loads { display:grid; gap:11px; }
-    .load { display:grid; grid-template-columns:minmax(112px,1fr) 3fr auto auto;
+    .load { display:grid; grid-template-columns:minmax(120px,1fr) 3fr auto auto;
             gap:14px; align-items:center; font-size:.87rem; }
     .name { color:var(--ink-2); }
     .ref { font-family:"IBM Plex Mono",monospace; font-size:.8rem; color:var(--ink-3); white-space:nowrap; }
@@ -77,9 +109,9 @@ class AfLoads extends StoreElement {
     .w { font-family:"IBM Plex Mono",monospace; font-size:.8rem; font-variant-numeric:tabular-nums;
          color:var(--ink-2); white-space:nowrap; }
     .n { font-family:"IBM Plex Mono",monospace; font-size:.74rem; white-space:nowrap;
-         color:var(--conm); min-width:6.5em; text-align:right; }
+         color:var(--conm); min-width:7.5em; text-align:right; }
     .n.ok { color:var(--ink-3); }
-    .ceiling { display:grid; grid-template-columns:minmax(112px,1fr) 3fr auto auto; gap:14px; margin-top:2px; }
+    .ceiling { display:grid; grid-template-columns:minmax(120px,1fr) 3fr auto auto; gap:14px; margin-top:2px; }
     .track { position:relative; height:1.4em; }
     .mark { position:absolute; left:var(--mark); top:0; padding-left:7px;
             font-family:"IBM Plex Mono",monospace; font-size:.7rem; color:var(--conm); white-space:nowrap; }
@@ -88,7 +120,7 @@ class AfLoads extends StoreElement {
       .load { grid-template-columns:1fr auto; gap:5px; }
       .bar { grid-column:1/-1; height:16px; }
       .w { justify-self:end; }
-      .n { text-align:left; }
+      .n { text-align:left; min-width:0; }
       .ceiling { grid-template-columns:1fr; }
       .ceiling .spacer { display:none; }
     }
@@ -97,25 +129,23 @@ class AfLoads extends StoreElement {
     const max = Math.max(...loads.map((l) => l.w));
     const markPct = (this.ceiling / max) * 100;
     return html`
-      <p class="head">A Shelly Dimmer Gen4 carries ${this.ceiling} W of dimmable LED per circuit.
-        Bars are one fixture <em>type</em>, so the figure on the right is the minimum number of
-        circuits that type has to be split across.</p>
+      <p class="head">${t(ui.loadsHead)}</p>
       <div class="loads" style="--mark:${markPct.toFixed(2)}%">
         ${loads.map((l) => {
           const need = Math.ceil(l.w / this.ceiling);
           const ok = need <= 1;
           return html`
             <div class="load ${ok ? 'ok' : ''}">
-              <span class="name">${l.name} <span class="ref">${l.ref}</span></span>
+              <span class="name">${t(l.name)} <span class="ref">${l.ref}</span></span>
               <span class="bar"><span class="fill" style="width:${((l.w / max) * 100).toFixed(1)}%"></span></span>
               <span class="w">${l.w} W</span>
-              <span class="n ${ok ? 'ok' : ''}">${ok ? 'one circuit' : `≥ ${need} circuits`}</span>
+              <span class="n ${ok ? 'ok' : ''}">${ok ? t(ui.oneCircuit) : t(ui.nCircuits)(need)}</span>
             </div>`;
         })}
         <div class="ceiling">
           <span class="spacer"></span>
-          <span class="track"><span class="mark">${this.ceiling} W / circuit</span></span>
-          <span class="w spacer">609 W</span><span class="n spacer">≥ 5 circuits</span>
+          <span class="track"><span class="mark">${t(ui.perCircuit)(this.ceiling)}</span></span>
+          <span class="w spacer">609 W</span><span class="n spacer">≥ 5</span>
         </div>
       </div>`;
   }
@@ -123,7 +153,7 @@ class AfLoads extends StoreElement {
 customElements.define('af-loads', AfLoads);
 
 /* ---------------------------------------------------- architecture compare -- */
-class AfArch extends StoreElement {
+class AfArch extends ReactiveElement {
   static styles = css`
     :host { display:block; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
@@ -145,7 +175,7 @@ class AfArch extends StoreElement {
     dd { margin:2px 0 0; font-size:.87rem; line-height:1.45; color:var(--ink-2); }
     dd.against { color:var(--conm); }
     .ceil { font-family:"IBM Plex Mono",monospace; font-size:.74rem; color:var(--ink-2);
-            border-top:1px solid var(--rule-2); padding-top:10px; }
+            border-top:1px solid var(--rule-2); padding-top:10px; margin-top:auto; }
     .ctl { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:22px;
            font-family:Archivo,sans-serif; font-size:.82rem; color:var(--ink-2); }
     button { font:inherit; font-weight:600; width:30px; height:30px; cursor:pointer;
@@ -154,37 +184,36 @@ class AfArch extends StoreElement {
     .val { font-family:"IBM Plex Mono",monospace; font-size:1rem; font-weight:600;
            min-width:2.4em; text-align:center; color:var(--ink); font-variant-numeric:tabular-nums; }
     .hint { color:var(--ink-3); font-size:.78rem; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   `;
   render() {
     const c = store.circuits;
     return html`
       <div class="ctl">
-        <span>Circuits</span>
-        <button @click=${() => store.set(store.circuits - 1)} aria-label="One fewer circuit">−</button>
+        <span>${t(ui.circuits)}</span>
+        <button @click=${() => store.set(store.circuits - 1)} aria-label=${t(ui.fewer)}>−</button>
         <span class="val" role="status" aria-live="polite">${c}</span>
-        <button @click=${() => store.set(store.circuits + 1)} aria-label="One more circuit">+</button>
-        <span class="hint">counted ≈${survey.circuits} off the control sheets
-          (${survey.circuitsRange[0]}–${survey.circuitsRange[1]}) — +LIGHTS' schedule is authoritative</span>
+        <button @click=${() => store.set(store.circuits + 1)} aria-label=${t(ui.more)}>+</button>
+        <span class="hint">${t(ui.circuitsHint)}</span>
       </div>
       <div class="grid">
         ${architectures.map((a) => {
           const { value, qty, plus } = a.cost(c);
           return html`
             <div class="opt ${a.recommended ? 'pick' : ''}">
-              ${a.recommended ? html`<span class="badge">Recommended</span>` : nothing}
-              <h3>${a.name}</h3>
+              ${a.recommended ? html`<span class="badge">${t(ui.recommended)}</span>` : nothing}
+              <h3>${t(a.name)}</h3>
               <span class="part">${a.part}</span>
               <span class="cost">$${usd0(value)}${plus ? html` +` : nothing}
-                <small>${qty}${plus ? ` · ${plus}` : ''}</small></span>
+                <small>${t(qty)}${plus ? ` · ${t(plus)}` : ''}</small></span>
               <dl>
-                <dt>Asks of the electrician</dt><dd>${a.ask}</dd>
-                <dt>Wiring</dt><dd>${a.wiring}</dd>
-                <dt>Control</dt><dd>${a.control}</dd>
-                <dt>When things are down</dt><dd>${a.risk}</dd>
-                <dt>Against it</dt><dd class="against">${a.against}</dd>
+                <dt>${t(ui.askLabel)}</dt><dd>${t(a.ask)}</dd>
+                <dt>${t(ui.wiringLabel)}</dt><dd>${t(a.wiring)}</dd>
+                <dt>${t(ui.controlLabel)}</dt><dd>${t(a.control)}</dd>
+                <dt>${t(ui.riskLabel)}</dt><dd>${t(a.risk)}</dd>
+                <dt>${t(ui.againstLabel)}</dt><dd class="against">${t(a.against)}</dd>
               </dl>
-              <span class="ceil">${a.ceiling} W per circuit
-                &middot; sala cove needs ≥ ${Math.ceil(609 / a.ceiling)}</span>
+              <span class="ceil">${t(ui.ceilLine)(a.ceiling, Math.ceil(609 / a.ceiling))}</span>
             </div>`;
         })}
       </div>`;
@@ -193,26 +222,28 @@ class AfArch extends StoreElement {
 customElements.define('af-arch', AfArch);
 
 /* ------------------------------------------------------------ parts table -- */
-class AfParts extends StoreElement {
-  static styles = css`
-    :host { display:block; }
-    .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    table { border-collapse:collapse; width:100%; min-width:560px; font-size:.92rem; color:var(--ink); }
-    caption { caption-side:bottom; text-align:left; padding-top:10px; font-size:.8rem;
-              color:var(--ink-3); font-family:Archivo,sans-serif; }
-    th,td { text-align:left; padding:9px 14px 9px 0; border-bottom:1px solid var(--rule-2); vertical-align:top; }
-    thead th { font-family:Archivo,sans-serif; font-size:.68rem; font-weight:600; text-transform:uppercase;
-               letter-spacing:.1em; color:var(--ink-3); border-bottom:1px solid var(--rule); padding-bottom:8px; }
-    tbody tr:last-child td { border-bottom:1px solid var(--rule); }
-    tfoot td { padding-top:11px; font-family:Archivo,sans-serif; font-weight:600; border-bottom:none; }
-    .num { text-align:right; font-variant-numeric:tabular-nums; font-family:"IBM Plex Mono",monospace;
-           font-size:.86rem; white-space:nowrap; }
-    .ref { font-family:"IBM Plex Mono",monospace; font-size:.8rem; color:var(--ink-3); white-space:nowrap; }
-    .spec { color:var(--ink-2); font-size:.88rem; display:block; margin-top:2px; }
-    a { color:var(--accent); }
-    strong { font-weight:600; }
-    tr.live td { background:var(--tint); }
-  `;
+const tableStyles = css`
+  :host { display:block; }
+  .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { border-collapse:collapse; width:100%; min-width:560px; font-size:.92rem; color:var(--ink); }
+  caption { caption-side:bottom; text-align:left; padding-top:10px; font-size:.8rem;
+            color:var(--ink-3); font-family:Archivo,sans-serif; }
+  th,td { text-align:left; padding:9px 14px 9px 0; border-bottom:1px solid var(--rule-2); vertical-align:top; }
+  thead th { font-family:Archivo,sans-serif; font-size:.68rem; font-weight:600; text-transform:uppercase;
+             letter-spacing:.1em; color:var(--ink-3); border-bottom:1px solid var(--rule); padding-bottom:8px; }
+  tbody tr:last-child td { border-bottom:1px solid var(--rule); }
+  tfoot td { padding-top:11px; font-family:Archivo,sans-serif; font-weight:600; border-bottom:none; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; font-family:"IBM Plex Mono",monospace;
+         font-size:.86rem; white-space:nowrap; }
+  .ref { font-family:"IBM Plex Mono",monospace; font-size:.8rem; color:var(--ink-3); white-space:nowrap; }
+  .spec { color:var(--ink-2); font-size:.88rem; display:block; margin-top:2px; }
+  a { color:var(--accent); }
+  strong { font-weight:600; }
+  tr.live td { background:var(--tint); }
+`;
+
+class AfParts extends ReactiveElement {
+  static styles = tableStyles;
   render() {
     const c = store.circuits;
     const rows = parts.map((p) => {
@@ -224,23 +255,26 @@ class AfParts extends StoreElement {
     return html`
       <div class="scroll">
         <table>
-          <caption>USD, verified 3 September 2026. 110 V / 60 Hz, so US-market Shelly SKUs are the
-            correct ones. The dimmer line and the total follow the circuit count set above.</caption>
-          <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Subtotal</th></tr></thead>
+          <caption>${t(ui.partsCaption)}</caption>
+          <thead><tr>
+            <th>${t(ui.colItem)}</th><th class="num">${t(ui.colQty)}</th>
+            <th class="num">${t(ui.colUnit)}</th><th class="num">${t(ui.colSubtotal)}</th>
+          </tr></thead>
           <tbody>${rows.map((r) => html`
             <tr class=${r.qtyFrom ? 'live' : ''}>
               <td>
                 ${r.lead ? html`<strong>${r.name}</strong>` : r.name}
-                ${r.tag ? html` <span class="ref">${r.tag}</span>` : nothing}
-                <span class="spec">${r.spec}${r.href ? html` · <a href=${r.href} rel="noopener">product page</a>` : nothing}</span>
+                ${r.tag ? html` <span class="ref">${t(r.tag)}</span>` : nothing}
+                <span class="spec">${t(r.spec)}${r.href
+                  ? html` · <a href=${r.href} rel="noopener">${t(ui.productPage)}</a>` : nothing}</span>
               </td>
-              <td class="num">${r.qtyText ?? r.qty ?? '—'}</td>
-              <td class="num">${r.unitText ?? (r.unit != null ? usd(r.unit) : '—')}</td>
-              <td class="num">${r.subtotalText ?? (r.sub != null ? usd(r.sub) + (r.plus ? '+' : '') : '—')}</td>
+              <td class="num">${t(r.qtyText) ?? r.qty ?? '—'}</td>
+              <td class="num">${t(r.unitText) ?? (r.unit != null ? usd(r.unit) : '—')}</td>
+              <td class="num">${t(r.subtotalText) ?? (r.sub != null ? usd(r.sub) + (r.plus ? '+' : '') : '—')}</td>
             </tr>`)}
           </tbody>
           <tfoot><tr>
-            <td colspan="3">Core scope, before shipping and import duty</td>
+            <td colspan="3">${t(ui.totalRow)}</td>
             <td class="num">≈ $${usd0(Math.round(total / 10) * 10)}</td>
           </tr></tfoot>
         </table>
@@ -250,7 +284,7 @@ class AfParts extends StoreElement {
 customElements.define('af-parts', AfParts);
 
 /* -------------------------------------------------------------- decisions -- */
-class AfDecisions extends LitElement {
+class AfDecisions extends ReactiveElement {
   static styles = css`
     :host { display:block; }
     .decisions { display:grid; gap:14px; }
@@ -267,32 +301,36 @@ class AfDecisions extends LitElement {
   render() {
     return html`<div class="decisions">${decisions.map((d) => html`
       <div class="decision">
-        <h3>${d.title}</h3><span class="when">${d.when}</span><p>${d.body}</p>
+        <h3>${t(d.title)}</h3><span class="when">${t(d.when)}</span><p>${t(d.body)}</p>
       </div>`)}</div>`;
   }
 }
 customElements.define('af-decisions', AfDecisions);
 
 /* --------------------------------------------------------------- schedule -- */
-class AfSchedule extends LitElement {
-  static styles = AfParts.styles;
+class AfSchedule extends ReactiveElement {
+  static styles = tableStyles;
   render() {
     const total = schedule.reduce((s, r) => s + r[3], 0);
     return html`
       <div class="scroll">
         <table>
-          <caption>Thirty types across two levels, from the +LIGHTS quote 14074-2026. Load is quantity ×
-            the wattage on the I01 / I03 legends. Quote total COP $65,862,161 including installation —
-            the automation layer is roughly a quarter of the lighting spend.</caption>
-          <thead><tr><th>Ref</th><th>Fixture</th><th class="num">Qty</th><th class="num">Load</th></tr></thead>
+          <caption>${t(ui.scheduleCaption)}</caption>
+          <thead><tr>
+            <th>${t(ui.colRef)}</th><th>${t(ui.colFixture)}</th>
+            <th class="num">${t(ui.colQty)}</th><th class="num">${t(ui.colLoad)}</th>
+          </tr></thead>
           <tbody>${schedule.map(([ref, name, qty, w]) => html`
-            <tr><td class="ref">${ref}</td><td>${name}</td>
+            <tr><td class="ref">${ref}</td><td lang="es">${name}</td>
                 <td class="num">${qty}</td><td class="num">${w} W</td></tr>`)}
           </tbody>
-          <tfoot><tr><td colspan="2">Plus 279 installation points (line I1)</td>
+          <tfoot><tr><td colspan="2">${t(ui.scheduleFoot)}</td>
             <td class="num">—</td><td class="num">≈ ${usd0(total)} W</td></tr></tfoot>
         </table>
       </div>`;
   }
 }
 customElements.define('af-schedule', AfSchedule);
+
+/* Paint the light-DOM prose in the detected language on first load. */
+applyStatic();

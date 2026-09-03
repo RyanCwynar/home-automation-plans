@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apto Forever Automation</title>
-<meta name="description" content="Automation parts list and electrical requirements derived from the +LIGHTS lighting package for the Apto Forever renovation.">
+<meta name="description" content="Automation parts list and electrical requirements derived from the +LIGHTS lighting package for the Apto Forever renovation. Reads in English and Spanish.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -16,27 +16,29 @@
 
 <div class="wrap">
 
+<af-lang></af-lang>
+
 <header>
   <div class="titleblock">
     <div>
-      <div class="eyebrow">Home automation &middot; parts list</div>
+      <div class="eyebrow" data-i18n="head.eyebrow">Home automation &middot; parts list</div>
       <h1>Apto&nbsp;Forever</h1>
     </div>
     <dl class="tb-meta">
-      <dt>Fuente</dt><dd>+LIGHTS S.A.S. 14074&#8209;2026</dd>
-      <dt>Planos</dt><dd>PI / PR &mdash; V1 &mdash; 24.08.2026</dd>
-      <dt>Dise&ntilde;o</dt><dd>Arq. Eduardo Rinc&oacute;n</dd>
-      <dt>Revisado</dt><dd>03.09.2026 &middot; rev C</dd>
+      <dt data-i18n="meta.fuente">Fuente</dt><dd>+LIGHTS S.A.S. 14074&#8209;2026</dd>
+      <dt data-i18n="meta.planos">Planos</dt><dd>PI / PR &mdash; V1 &mdash; 24.08.2026</dd>
+      <dt data-i18n="meta.diseno">Dise&ntilde;o</dt><dd>Arq. Eduardo Rinc&oacute;n</dd>
+      <dt data-i18n="meta.revisado">Reviewed</dt><dd>03.09.2026 &middot; rev D</dd>
     </dl>
   </div>
-  <p class="lede">Gerry&rsquo;s contractor sent three PDFs on 2&nbsp;September: the fixture quote, the five&#8209;sheet drawing set, and the visual proposal. This is what they contain, what the automation layer costs, and what has to be decided before the electricians touch a wall.</p>
-  <p class="lede" style="font-size:.95rem;margin-top:14px"><strong>Rev&nbsp;C</strong> &mdash; adds the side&#8209;by&#8209;side comparison of the three ways to control the lighting, and makes the circuit count adjustable so the costs move with it. Rev&nbsp;B moved the dimming from a centralised DIN panel to an in&#8209;wall module behind each plate.</p>
+  <p class="lede" data-i18n="head.lede">Gerry&rsquo;s contractor sent three PDFs on 2&nbsp;September: the fixture quote, the five&#8209;sheet drawing set, and the visual proposal. This is what they contain, what the automation layer costs, and what has to be decided before the electricians touch a wall.</p>
+  <p class="lede" style="font-size:.95rem;margin-top:14px" data-i18n="head.rev"><strong>Rev&nbsp;D</strong> &mdash; the page now reads in Spanish and English. Rev&nbsp;C added the comparison of the three ways to control the lighting; rev&nbsp;B moved the dimming from a centralised DIN panel to an in&#8209;wall module behind each plate.</p>
 </header>
 
 <section>
-  <div class="sec-head"><span class="tag">I01&ndash;I05</span><h2>What the drawings give us</h2></div>
+  <div class="sec-head"><span class="tag">I01&ndash;I05</span><h2 data-i18n="sec.drawings">What the drawings give us</h2></div>
   <af-counts></af-counts>
-  <div class="legend">
+  <div class="legend" lang="es">
     <span><i class="dot" style="background:var(--cielo)"></i>salida en cielo</span>
     <span><i class="dot" style="background:var(--muro)"></i>en muro</span>
     <span><i class="dot" style="background:var(--piso)"></i>en piso</span>
@@ -44,48 +46,48 @@
     <span><i class="dot" style="background:var(--conm)"></i>C = conmutable</span>
   </div>
   <div class="col" style="margin-top:26px">
-    <p class="note">Counted off the two <em>control</em> sheets (I02 Nivel&nbsp;1, I04 Nivel&nbsp;2) by locating every <code>interruptor</code> symbol &mdash; one dot per gang, a red <span style="color:var(--conm)">C</span> for each three&#8209;way. Nivel&nbsp;1 carries 18 plates including eight three&#8209;gang; Nivel&nbsp;2 carries nine. +LIGHTS&rsquo; own circuit schedule is the authoritative number and is worth asking for.</p>
+    <p class="note" data-i18n="drawings.note">Counted off the two <em>control</em> sheets (I02 Nivel&nbsp;1, I04 Nivel&nbsp;2) by locating every <code>interruptor</code> symbol &mdash; one dot per gang, a red <span style="color:var(--conm)">C</span> for each three&#8209;way. Nivel&nbsp;1 carries 18 plates including eight three&#8209;gang; Nivel&nbsp;2 carries nine. +LIGHTS&rsquo; own circuit schedule is the authoritative number and is worth asking for.</p>
   </div>
 </section>
 
 <section>
-  <div class="sec-head"><span class="tag">Finding</span><h2>Every fixture is 110&nbsp;V line&#8209;voltage &mdash; including the coves</h2></div>
+  <div class="sec-head"><span class="tag" data-i18n="tag.finding">Finding</span><h2 data-i18n="sec.finding">Every fixture is 110&nbsp;V line&#8209;voltage &mdash; including the coves</h2></div>
   <div class="col stack">
-    <p>The indirect lighting is not 24&nbsp;V tape. It is mains&#8209;voltage LED strip &mdash; <code>REGLETA XS 3W</code>, <code>REGLETA XS 9W</code>, <code>BOARD LED SLIM 4W</code>, <code>CINTA LED 9.6W</code>, all 2200&nbsp;K &mdash; sitting in 26&times;26 and 20&times;20 aluminium profiles (details D01&ndash;D05 on sheet&nbsp;I05).</p>
-    <p>So dimming has to happen by phase&#8209;cut at the circuit, which works only if those regletas are <strong>trailing&#8209;edge dimmable</strong>. Shelly dimmers are trailing&#8209;edge only. The quote doesn&rsquo;t say either way, and +LIGHTS has a 30&#8209;day production lead time. That single question decides the largest line in the parts list.</p>
+    <p data-i18n="finding.p1">The indirect lighting is not 24&nbsp;V tape. It is mains&#8209;voltage LED strip &mdash; <code>REGLETA XS 3W</code>, <code>REGLETA XS 9W</code>, <code>BOARD LED SLIM 4W</code>, <code>CINTA LED 9.6W</code>, all 2200&nbsp;K &mdash; sitting in 26&times;26 and 20&times;20 aluminium profiles (details D01&ndash;D05 on sheet&nbsp;I05).</p>
+    <p data-i18n="finding.p2">So dimming has to happen by phase&#8209;cut at the circuit, which works only if those regletas are <strong>trailing&#8209;edge dimmable</strong>. Shelly dimmers are trailing&#8209;edge only. The quote doesn&rsquo;t say either way, and +LIGHTS has a 30&#8209;day production lead time. That single question decides the largest line in the parts list.</p>
   </div>
 
   <div style="margin-top:34px">
-    <h3 style="margin-bottom:12px">Two runs sit far above the per&#8209;circuit ceiling</h3>
+    <h3 style="margin-bottom:12px" data-i18n="finding.h3">Two runs sit far above the per&#8209;circuit ceiling</h3>
     <af-loads></af-loads>
-    <p class="col note" style="margin-top:22px">Each bar is one fixture <em>type</em>, already split over several circuits by the designer &mdash; how many, the sheets don&rsquo;t say. Either the design already splits them far enough, or those runs move to remote 0&ndash;10&nbsp;V drivers, which also happens to be the only route to tunable white.</p>
+    <p class="col note" style="margin-top:22px" data-i18n="finding.note">Each bar is one fixture <em>type</em>, already split over several circuits by the designer &mdash; how many, the sheets don&rsquo;t say. Either the design already splits them far enough, or those runs move to remote 0&ndash;10&nbsp;V drivers, which also happens to be the only route to tunable white.</p>
   </div>
 </section>
 
 <section>
-  <div class="sec-head"><span class="tag">Architecture</span><h2>Three ways to control 45 dimmable circuits</h2></div>
+  <div class="sec-head"><span class="tag" data-i18n="tag.arch">Architecture</span><h2 data-i18n="sec.arch">Three ways to control 45 dimmable circuits</h2></div>
   <div class="col stack" style="margin-bottom:28px">
-    <p>The first pass at this assumed centralised DIN&#8209;rail dimming, on the grounds that eight of the plates are three&#8209;gang and three modules would not fit in one box. That was wrong on the part choice &mdash; the <strong>Shelly Dimmer Gen4</strong> is 38.5&times;43.5&times;17&nbsp;mm, and three of them in a deep three&#8209;gang box is tight but ordinary.</p>
-    <p>Centralising is still a real option, and the fully wireless version of it &mdash; every dimmer on a rail by the panel, battery controls on the walls &mdash; is roughly how Lutron HomeWorks and KNX installs are built. Worth saying that those use <em>wired</em> keypads on a bus; the battery&#8209;radio version is the retrofit shortcut.</p>
+    <p data-i18n="arch.p1">The first pass at this assumed centralised DIN&#8209;rail dimming, on the grounds that eight of the plates are three&#8209;gang and three modules would not fit in one box. That was wrong on the part choice &mdash; the <strong>Shelly Dimmer Gen4</strong> is 38.5&times;43.5&times;17&nbsp;mm, and three of them in a deep three&#8209;gang box is tight but ordinary.</p>
+    <p data-i18n="arch.p2">Centralising is still a real option, and the fully wireless version of it &mdash; every dimmer on a rail by the panel, battery controls on the walls &mdash; is roughly how Lutron HomeWorks and KNX installs are built. Worth saying that those use <em>wired</em> keypads on a bus; the battery&#8209;radio version is the retrofit shortcut.</p>
   </div>
   <af-arch></af-arch>
-  <p class="arch-note">The deciding factor is not the panel, it is the <strong>45 home runs</strong>. Centralising means every circuit&rsquo;s load wire reaches the panel, which is a lot of copper and conduit in a two&#8209;storey apartment, and it lands on the electrician&rsquo;s bill rather than the parts list. The centralised part is also the weaker one here: 100&nbsp;W per channel against 150&nbsp;W in&#8209;wall, which makes the cove problem worse, not better.</p>
-  <p class="arch-note"><strong>What to actually do:</strong> keep the in&#8209;wall module behind each plate as the wired baseline, then add BLU Wall Switches wherever you want a control with no wire going to it &mdash; a four&#8209;button by the bed that runs sala scenes, one on the terraza, one at the top of the stairs. They bind over BLE to the same Gen4 modules. Wireless switches anywhere, as an addition rather than as the only path, and you buy only the ones you want.</p>
+  <p class="arch-note" data-i18n="arch.note1">The deciding factor is not the panel, it is the <strong>45 home runs</strong>. Centralising means every circuit&rsquo;s load wire reaches the panel, which is a lot of copper and conduit in a two&#8209;storey apartment, and it lands on the electrician&rsquo;s bill rather than the parts list. The centralised part is also the weaker one here: 100&nbsp;W per channel against 150&nbsp;W in&#8209;wall, which makes the cove problem worse, not better.</p>
+  <p class="arch-note" data-i18n="arch.note2"><strong>What to actually do:</strong> keep the in&#8209;wall module behind each plate as the wired baseline, then add BLU Wall Switches wherever you want a control with no wire going to it &mdash; a four&#8209;button by the bed that runs sala scenes, one on the terraza, one at the top of the stairs. They bind over BLE to the same Gen4 modules. Wireless switches anywhere, as an addition rather than as the only path, and you buy only the ones you want.</p>
 </section>
 
 <section>
-  <div class="sec-head"><span class="tag">BOM</span><h2>Parts list</h2></div>
+  <div class="sec-head"><span class="tag">BOM</span><h2 data-i18n="sec.bom">Parts list</h2></div>
   <af-parts></af-parts>
 </section>
 
 <section>
-  <div class="sec-head"><span class="tag">Before rough&#8209;in</span><h2>Decisions with an expiry date</h2></div>
+  <div class="sec-head"><span class="tag" data-i18n="tag.roughin">Before rough&#8209;in</span><h2 data-i18n="sec.decisions">Decisions with an expiry date</h2></div>
   <af-decisions></af-decisions>
 </section>
 
 <section>
-  <div class="es">
-    <div class="eyebrow">Para Santiago &mdash; reenviar al dise&ntilde;ador el&eacute;ctrico</div>
+  <div class="es" lang="es">
+    <div class="eyebrow" lang="" data-i18n="es.eyebrow">For Santiago &mdash; forward to the electrical designer (Spanish)</div>
     <h2>Requisitos el&eacute;ctricos para la automatizaci&oacute;n</h2>
     <p style="margin-top:14px">Contamos 27 puntos de interruptor y 57 circuitos de mando en las l&aacute;minas I02 e I04, es decir &asymp;45 circuitos de iluminaci&oacute;n controlables y &asymp;2.9&nbsp;kW instalados, todo a 110&nbsp;V. La automatizaci&oacute;n se har&aacute; con un m&oacute;dulo <strong>Shelly Dimmer Gen4</strong> (38.5&times;43.5&times;17&nbsp;mm) <strong>detr&aacute;s de cada placa de interruptor</strong>. El cableado sigue siendo el convencional &mdash; no pedimos cambiar la topolog&iacute;a.</p>
     <ol>
@@ -100,21 +102,21 @@
 </section>
 
 <section>
-  <div class="sec-head"><span class="tag">ER 14074&#8209;2026</span><h2>Fixture schedule</h2></div>
+  <div class="sec-head"><span class="tag">ER 14074&#8209;2026</span><h2 data-i18n="sec.schedule">Fixture schedule</h2></div>
   <af-schedule></af-schedule>
 </section>
 
 <section>
-  <div class="sec-head"><span class="tag">Gaps</span><h2>Not in this package</h2></div>
+  <div class="sec-head"><span class="tag" data-i18n="tag.gaps">Gaps</span><h2 data-i18n="sec.gaps">Not in this package</h2></div>
   <div class="col stack">
-    <p>There is <strong>no electrical plan</strong> &mdash; no panel schedule, no breaker list, no power outlets, no circuit numbering, no wire sizing. This is a lighting package only, which is exactly why the wiring questions above are still open rather than already decided against us.</p>
-    <p>Also absent: anything on roller shades, curtains or the motorised projector screen; any networking or data layout. The jacuzzi appears on sheet&nbsp;I04 as an architectural object on the Nivel&nbsp;2 terraza, beside the pergola and a <em>cuarto de m&aacute;quinas</em>, with no electrical detail. Those all stay on our side of the line: RF capture for the shades, a topside button&#8209;matrix tap for the jacuzzi, and the Cat6 plan for the network.</p>
+    <p data-i18n="gaps.p1">There is <strong>no electrical plan</strong> &mdash; no panel schedule, no breaker list, no power outlets, no circuit numbering, no wire sizing. This is a lighting package only, which is exactly why the wiring questions above are still open rather than already decided against us.</p>
+    <p data-i18n="gaps.p2">Also absent: anything on roller shades, curtains or the motorised projector screen; any networking or data layout. The jacuzzi appears on sheet&nbsp;I04 as an architectural object on the Nivel&nbsp;2 terraza, beside the pergola and a <em>cuarto de m&aacute;quinas</em>, with no electrical detail. Those all stay on our side of the line: RF capture for the shades, a topside button&#8209;matrix tap for the jacuzzi, and the Cat6 plan for the network.</p>
   </div>
 </section>
 
 <footer>
-  Sources &mdash; ER 14074&#8209;2026 (+LIGHTS S.A.S., 27.08.2026) &middot; PI &amp; PR APTO FOREVER V1 (24.08.2026), sheets I01&ndash;I05 &middot; site walk&#8209;through 06.08.2026<br>
-  Prices us.shelly.com and amazon.com, checked 03.09.2026 &middot; 110&nbsp;V / 60&nbsp;Hz &middot; built with Lit, no build step
+  <span data-i18n="footer.sources">Sources &mdash; ER 14074&#8209;2026 (+LIGHTS S.A.S., 27.08.2026) &middot; PI &amp; PR APTO FOREVER V1 (24.08.2026), sheets I01&ndash;I05 &middot; site walk&#8209;through 06.08.2026</span><br>
+  <span data-i18n="footer.prices">Prices us.shelly.com and amazon.com, checked 03.09.2026 &middot; 110&nbsp;V / 60&nbsp;Hz &middot; built with Lit, no build step</span>
 </footer>
 
 </div>

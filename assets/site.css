@@ -96,3 +96,7 @@ footer{margin-top:72px;padding-top:20px;border-top:2px solid var(--ink);font-fam
 noscript .fallback{border-left:3px solid var(--conm);padding:14px 18px;background:var(--sheet);color:var(--ink-2)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- language switcher sits above the masthead ---- */
+af-lang { display:block; }
+header { padding-top:14px; }
