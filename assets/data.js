@@ -124,9 +124,9 @@ export const parts = [
     spec: '25 A, 2-channel. Jacuzzi mains hard-off, water heater, pumps',
   },
   {
-    name: 'Shelly 1PM Gen4 — general purpose', qty: 4, unit: 27.99, count: true,
-    href: 'https://www.amazon.com/dp/B0F923K4CG',
-    spec: '16 A with metering, bought as stock rather than assigned. Two 2-packs',
+    name: 'Shelly 1PM Gen4 — general purpose', qty: 2, unit: 55.99, count: true,
+    qtyText: '2 × 2-pack', href: 'https://www.amazon.com/dp/B0F923K4CG',
+    spec: '16 A with metering, four units bought as stock rather than assigned — the true 4-pack SKU does not ship to this address, so it is two 2-packs',
   },
   {
     name: 'GL.iNet Flint 2 (GL-MT6000)', qty: 2, unit: 169.99, count: true,
