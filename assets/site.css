@@ -1,0 +1,98 @@
+:root{
+  /* drafting paper + the +LIGHTS drawing's own CAD layer colours */
+  --paper:#FAFAF7;
+  --sheet:#FFFFFF;
+  --ink:#191C1A;
+  --ink-2:#4B514D;
+  --ink-3:#767C78;
+  --rule:#D9DBD5;
+  --rule-2:#EDEEE9;
+  --cielo:#B4007F;   /* salida en cielo   */
+  --muro:#2340C8;    /* salida en muro    */
+  --piso:#C4620A;    /* salida en piso    */
+  --mobil:#0F7A46;   /* salida en mobiliario */
+  --conm:#B32219;    /* the red C = conmutable */
+  --accent:var(--cielo);
+  --tint:#FBF0F7;
+  --tint-warn:#FDF3E7;
+  --shadow:0 1px 2px rgba(25,28,26,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121412; --sheet:#191C19; --ink:#E9EBE6; --ink-2:#AAB0AA; --ink-3:#828882;
+    --rule:#2E322E; --rule-2:#232722;
+    --cielo:#FF66C4; --muro:#7B9BFF; --piso:#F0A552; --mobil:#4FCE8C; --conm:#FF7A6E;
+    --tint:#241823; --tint-warn:#26200F;
+    --shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121412; --sheet:#191C19; --ink:#E9EBE6; --ink-2:#AAB0AA; --ink-3:#828882;
+  --rule:#2E322E; --rule-2:#232722;
+  --cielo:#FF66C4; --muro:#7B9BFF; --piso:#F0A552; --mobil:#4FCE8C; --conm:#FF7A6E;
+  --tint:#241823; --tint-warn:#26200F;
+  --shadow:0 1px 2px rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Source Serif 4",Georgia,"Times New Roman",serif;
+  font-size:17px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+.col{max-width:64ch}
+
+h1,h2,h3,.ui{font-family:Archivo,"Helvetica Neue",Arial,sans-serif}
+h1{font-size:clamp(2.1rem,5vw,3.1rem);line-height:1.02;letter-spacing:-.025em;font-weight:700;margin:0;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.15;letter-spacing:-.012em;font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:1.02rem;line-height:1.3;font-weight:600;letter-spacing:-.005em;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+strong{font-weight:600}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+code{font-size:.86em;color:var(--ink-2);background:var(--rule-2);padding:.1em .35em;border-radius:3px}
+
+.eyebrow{
+  font-family:Archivo,sans-serif;font-size:.7rem;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);
+}
+
+/* ---- masthead: a drawing sheet's title block, lightly ---- */
+header{border-bottom:2px solid var(--ink);padding:44px 0 22px;margin-bottom:0}
+.titleblock{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;justify-content:space-between}
+.tb-meta{display:grid;grid-template-columns:auto auto;gap:2px 18px;font-family:"IBM Plex Mono",monospace;font-size:.72rem;line-height:1.7}
+.tb-meta dt{color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.tb-meta dd{margin:0;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.lede{margin-top:26px;font-size:1.14rem;line-height:1.55;color:var(--ink-2);max-width:60ch}
+
+section{padding-top:56px}
+.sec-head{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:26px}
+.sec-head .tag{
+  font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:500;
+  color:var(--accent);letter-spacing:.04em;white-space:nowrap;padding-top:.2em;
+}
+
+.es li{margin-bottom:13px;padding-left:.2em}
+.es li::marker{font-family:Archivo,sans-serif;font-weight:600;color:var(--muro);font-size:.9em}
+.es p{color:var(--ink-2)}
+
+.note{border-left:2px solid var(--rule);padding-left:18px;color:var(--ink-2);font-size:.95rem}
+.stack{display:grid;gap:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-3);margin-top:18px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+footer{margin-top:72px;padding-top:20px;border-top:2px solid var(--ink);font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--ink-3);line-height:1.8}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .es{padding:24px 20px 26px}
+}
+
+/* ---- shell additions for the Lit build ---- */
+.arch-note{max-width:64ch;color:var(--ink-2);font-size:.95rem;margin-top:24px}
+noscript .fallback{border-left:3px solid var(--conm);padding:14px 18px;background:var(--sheet);color:var(--ink-2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
