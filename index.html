@@ -1,374 +1,409 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Home Automation Shopping List</title>
 <style>
-  :root {
-    --bg: #fafaf8;
-    --surface: #ffffff;
-    --text: #1c1c1c;
-    --muted: #6b6b6b;
-    --border: #e5e3de;
-    --accent: #2f6b4f;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #15161a;
-      --surface: #1d1e23;
-      --text: #eceae4;
-      --muted: #9a9a9a;
-      --border: #2c2d33;
-      --accent: #7fd1a8;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 0 16px 64px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  header {
-    padding: 40px 0 20px;
-  }
-  h1 {
-    font-size: 1.6rem;
-    margin: 0 0 8px;
-    letter-spacing: -0.01em;
-  }
-  header p {
-    color: var(--muted);
-    margin: 0;
-    font-size: 0.95rem;
-  }
-  h2 {
-    font-size: 1.05rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    margin: 36px 0 12px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--border);
-  }
-  .card {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-  .card img {
-    width: 64px;
-    height: 64px;
-    object-fit: cover;
-    border-radius: 8px;
-    flex-shrink: 0;
-    background: var(--border);
-  }
-  .card .info { flex: 1; min-width: 0; }
-  .card .name {
-    font-weight: 600;
-    font-size: 0.98rem;
-    margin: 0 0 2px;
-  }
-  .card .meta {
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin: 0 0 6px;
-  }
-  .card a.buy {
-    display: inline-block;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--accent);
-    text-decoration: none;
-  }
-  .card a.buy:hover { text-decoration: underline; }
-  .note {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin-bottom: 10px;
-  }
-  .note strong { color: var(--text); }
-  .status-have {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    padding: 1px 8px;
-    margin-left: 6px;
-  }
-
-  /* --- added with the lighting-plan pass --- */
-  .card .ph {
-    width: 64px;
-    height: 64px;
-    border-radius: 8px;
-    flex-shrink: 0;
-    background: var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.62rem;
-    line-height: 1.25;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 4px;
-  }
-  .card.lead { border-color: var(--accent); }
-  .card.muted-item { opacity: 0.72; }
-  .qty {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 1px 8px;
-    margin-left: 6px;
-    vertical-align: 1px;
-  }
-  .why {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 10px;
-    font-size: 0.92rem;
-  }
-  .why h3 {
-    margin: 0 0 8px;
-    font-size: 0.95rem;
-    letter-spacing: -0.005em;
-  }
-  .why p { margin: 0 0 8px; color: var(--muted); }
-  .why p:last-child { margin-bottom: 0; }
-  .why strong { color: var(--text); }
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 14px;
-  }
-  .fact { background: var(--surface); padding: 12px 12px 11px; }
-  .fact b {
-    display: block;
-    font-size: 1.25rem;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-  }
-  .fact span {
-    display: block;
-    margin-top: 4px;
-    font-size: 0.72rem;
-    line-height: 1.3;
-    color: var(--muted);
-  }
-  .total {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    font-weight: 600;
-  }
-  .total span { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
-  ol.asks { padding-left: 1.2em; margin: 0; color: var(--muted); font-size: 0.9rem; }
-  ol.asks li { margin-bottom: 8px; }
-  ol.asks li:last-child { margin-bottom: 0; }
-  ol.asks strong { color: var(--text); }
-  footer {
-    margin-top: 48px;
-    color: var(--muted);
-    font-size: 0.8rem;
-    text-align: center;
-  }
+:root{color-scheme:light dark}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
 </style>
+<title>Apto Forever Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  /* drafting paper + the +LIGHTS drawing's own CAD layer colours */
+  --paper:#FAFAF7;
+  --sheet:#FFFFFF;
+  --ink:#191C1A;
+  --ink-2:#4B514D;
+  --ink-3:#767C78;
+  --rule:#D9DBD5;
+  --rule-2:#EDEEE9;
+  --cielo:#B4007F;   /* salida en cielo   */
+  --muro:#2340C8;    /* salida en muro    */
+  --piso:#C4620A;    /* salida en piso    */
+  --mobil:#0F7A46;   /* salida en mobiliario */
+  --conm:#B32219;    /* the red C = conmutable */
+  --accent:var(--cielo);
+  --tint:#FBF0F7;
+  --tint-warn:#FDF3E7;
+  --shadow:0 1px 2px rgba(25,28,26,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121412; --sheet:#191C19; --ink:#E9EBE6; --ink-2:#AAB0AA; --ink-3:#828882;
+    --rule:#2E322E; --rule-2:#232722;
+    --cielo:#FF66C4; --muro:#7B9BFF; --piso:#F0A552; --mobil:#4FCE8C; --conm:#FF7A6E;
+    --tint:#241823; --tint-warn:#26200F;
+    --shadow:0 1px 2px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121412; --sheet:#191C19; --ink:#E9EBE6; --ink-2:#AAB0AA; --ink-3:#828882;
+  --rule:#2E322E; --rule-2:#232722;
+  --cielo:#FF66C4; --muro:#7B9BFF; --piso:#F0A552; --mobil:#4FCE8C; --conm:#FF7A6E;
+  --tint:#241823; --tint-warn:#26200F;
+  --shadow:0 1px 2px rgba(0,0,0,.5);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Source Serif 4",Georgia,"Times New Roman",serif;
+  font-size:17px; line-height:1.62; margin:0;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+.col{max-width:64ch}
+
+h1,h2,h3,.ui{font-family:Archivo,"Helvetica Neue",Arial,sans-serif}
+h1{font-size:clamp(2.1rem,5vw,3.1rem);line-height:1.02;letter-spacing:-.025em;font-weight:700;margin:0;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.15;letter-spacing:-.012em;font-weight:600;margin:0;text-wrap:balance}
+h3{font-size:1.02rem;line-height:1.3;font-weight:600;letter-spacing:-.005em;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+strong{font-weight:600}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+code{font-size:.86em;color:var(--ink-2);background:var(--rule-2);padding:.1em .35em;border-radius:3px}
+
+.eyebrow{
+  font-family:Archivo,sans-serif;font-size:.7rem;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);
+}
+
+/* ---- masthead: a drawing sheet's title block, lightly ---- */
+header{border-bottom:2px solid var(--ink);padding:44px 0 22px;margin-bottom:0}
+.titleblock{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;justify-content:space-between}
+.tb-meta{display:grid;grid-template-columns:auto auto;gap:2px 18px;font-family:"IBM Plex Mono",monospace;font-size:.72rem;line-height:1.7}
+.tb-meta dt{color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.tb-meta dd{margin:0;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+.lede{margin-top:26px;font-size:1.14rem;line-height:1.55;color:var(--ink-2);max-width:60ch}
+
+section{padding-top:56px}
+.sec-head{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:26px}
+.sec-head .tag{
+  font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:500;
+  color:var(--accent);letter-spacing:.04em;white-space:nowrap;padding-top:.2em;
+}
+
+/* ---- the count row: these six figures are the point of the page ---- */
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.count{background:var(--sheet);padding:18px 16px 16px}
+.count .n{font-family:Archivo,sans-serif;font-size:1.9rem;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;display:block}
+.count .n small{font-size:.9rem;font-weight:500;letter-spacing:0;color:var(--ink-3)}
+.count .k{display:block;margin-top:8px;font-family:Archivo,sans-serif;font-size:.72rem;font-weight:500;line-height:1.35;color:var(--ink-3);text-transform:uppercase;letter-spacing:.07em}
+
+/* ---- tables ---- */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+caption{caption-side:bottom;text-align:left;padding-top:10px;font-size:.8rem;color:var(--ink-3);font-family:Archivo,sans-serif}
+th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule-2);vertical-align:top}
+thead th{
+  font-family:Archivo,sans-serif;font-size:.68rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--ink-3);border-bottom:1px solid var(--rule);padding-bottom:8px;
+}
+tbody tr:last-child td{border-bottom:1px solid var(--rule)}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",monospace;font-size:.86rem;white-space:nowrap}
+.ref{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink-3);white-space:nowrap}
+tfoot td{padding-top:11px;font-family:Archivo,sans-serif;font-weight:600;border-bottom:none}
+.spec{color:var(--ink-2);font-size:.88rem;display:block;margin-top:2px}
+
+/* ---- the one lifted element: decisions that expire ---- */
+.decisions{display:grid;gap:14px}
+.decision{
+  background:var(--sheet);border:1px solid var(--rule);border-left:3px solid var(--conm);
+  padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:6px 20px;align-items:start;
+  box-shadow:var(--shadow);
+}
+.decision p{grid-column:1/-1;color:var(--ink-2);font-size:.94rem;line-height:1.5}
+.when{
+  font-family:Archivo,sans-serif;font-size:.68rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--conm);white-space:nowrap;padding-top:.28em;
+}
+
+/* ---- load chart: real watts against the 150 W per-device ceiling ---- */
+.loads{display:grid;gap:11px;margin-top:6px}
+.load{display:grid;grid-template-columns:minmax(112px,1fr) 3fr auto;gap:14px;align-items:center;font-size:.87rem}
+.load .bar{position:relative;height:20px;background:var(--rule-2)}
+.load .fill{position:absolute;inset:0 auto 0 0;background:var(--cielo);opacity:.82}
+.load.ok .fill{background:var(--mobil)}
+/* 150 W of the 609 W full scale = 24.63% */
+.load .bar::after{content:"";position:absolute;top:-2px;bottom:-2px;left:24.63%;border-left:1px dashed var(--conm)}
+.load .w{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+.load .name{color:var(--ink-2)}
+.ceiling{display:grid;grid-template-columns:minmax(112px,1fr) 3fr auto;gap:14px;margin-top:2px}
+.ceiling .track{position:relative;height:1.4em}
+.ceiling .mark{position:absolute;left:24.63%;top:0;padding-left:7px;
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--conm);white-space:nowrap}
+
+/* ---- the forwardable Spanish block ---- */
+.es{background:var(--sheet);border:1px solid var(--rule);border-top:3px solid var(--muro);padding:30px 30px 34px;box-shadow:var(--shadow)}
+.es .eyebrow{color:var(--muro)}
+.es h2{margin-top:6px}
+.es ol{margin:20px 0 0;padding-left:1.15em}
+.es li{margin-bottom:13px;padding-left:.2em}
+.es li::marker{font-family:Archivo,sans-serif;font-weight:600;color:var(--muro);font-size:.9em}
+.es p{color:var(--ink-2)}
+
+.note{border-left:2px solid var(--rule);padding-left:18px;color:var(--ink-2);font-size:.95rem}
+.stack{display:grid;gap:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--ink-3);margin-top:18px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+footer{margin-top:72px;padding-top:20px;border-top:2px solid var(--ink);font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--ink-3);line-height:1.8}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .load{grid-template-columns:1fr;gap:5px}
+  .load .bar{height:16px}
+  .load .w{justify-self:end}
+  .ceiling{grid-template-columns:1fr}
+  .ceiling > span:first-child,.ceiling > span:last-child{display:none}
+  .decision{grid-template-columns:1fr}
+  .es{padding:24px 20px 26px}
+}
+</style>
+
 </head>
 <body>
 <div class="wrap">
 
 <header>
-  <h1>Home Automation Shopping List</h1>
-  <p>Lighting control, networking, breaker control, LED, shades — parts with links, and the reasoning behind the quantities.</p>
+  <div class="titleblock">
+    <div>
+      <div class="eyebrow">Home automation &middot; parts list</div>
+      <h1>Apto&nbsp;Forever</h1>
+    </div>
+    <dl class="tb-meta">
+      <dt>Fuente</dt><dd>+LIGHTS S.A.S. 14074&#8209;2026</dd>
+      <dt>Planos</dt><dd>PI / PR &mdash; V1 &mdash; 24.08.2026</dd>
+      <dt>Diseño</dt><dd>Arq. Eduardo Rincón</dd>
+      <dt>Revisado</dt><dd>03.09.2026 &middot; rev B</dd>
+    </dl>
+  </div>
+  <p class="lede">Gerry&rsquo;s contractor sent three PDFs on 2&nbsp;September: the fixture quote, the five&#8209;sheet drawing set, and the visual proposal. This is what they contain, what the automation layer costs, and what has to be decided before the electricians touch a wall.</p>
+  <p class="lede" style="font-size:.95rem;margin-top:14px"><strong>Rev&nbsp;B</strong> &mdash; the dimming moved from a centralised DIN panel to an in&#8209;wall module behind each plate. Smaller ask of the electricians, more watts per circuit, slightly cheaper.</p>
 </header>
 
-<h2>What the quantities are sized to</h2>
-<div class="facts">
-  <div class="fact"><b>27</b><span>switch plates</span></div>
-  <div class="fact"><b>57</b><span>gangs, 24 of them 3-way</span></div>
-  <div class="fact"><b>&asymp;45</b><span>lighting circuits</span></div>
-  <div class="fact"><b>82</b><span>recessed downlights</span></div>
-  <div class="fact"><b>164&thinsp;m</b><span>cove &amp; indirect LED</span></div>
-  <div class="fact"><b>2.9&thinsp;kW</b><span>connected lighting</span></div>
-</div>
-<div class="why">
-  <h3>Two findings from the lighting drawings that set the whole approach</h3>
-  <p><strong>All of it is 110&nbsp;V line-voltage, including the cove lighting.</strong> The indirect runs are mains-voltage LED strip in aluminium profile, not 24&nbsp;V tape. So dimming has to be phase-cut at the circuit, and it only works if the strip is <strong>trailing-edge dimmable</strong> — Shelly dimmers are trailing-edge only. That is the first thing to confirm with any lighting supplier before ordering.</p>
-  <p><strong>The dimmers cannot live behind the switch plates.</strong> Eight of the plates are three-gang, and three in-wall modules do not fit in one box. With ~45 circuits, the modules go on DIN rail in the panel instead, and the wall switches become signal inputs. Useful side effect: every Pro Dimmer 2PM has two switch inputs per channel, so the 24 three-way positions need <strong>no traveller wiring at all</strong> — both switch locations land on the same module.</p>
-</div>
+<section>
+  <div class="sec-head"><span class="tag">I01&ndash;I05</span><h2>What the drawings give us</h2></div>
+  <div class="counts">
+    <div class="count"><span class="n">27</span><span class="k">switch plates</span></div>
+    <div class="count"><span class="n">57</span><span class="k">gangs &middot; 24 conmutable</span></div>
+    <div class="count"><span class="n">≈45</span><span class="k">lighting circuits</span></div>
+    <div class="count"><span class="n">82</span><span class="k">recessed downlights</span></div>
+    <div class="count"><span class="n">164<small>&nbsp;ml</small></span><span class="k">cove &amp; indirect LED</span></div>
+    <div class="count"><span class="n">2.9<small>&nbsp;kW</small></span><span class="k">connected lighting</span></div>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--cielo)"></i>salida en cielo</span>
+    <span><i class="dot" style="background:var(--muro)"></i>en muro</span>
+    <span><i class="dot" style="background:var(--piso)"></i>en piso</span>
+    <span><i class="dot" style="background:var(--mobil)"></i>en mobiliario</span>
+    <span><i class="dot" style="background:var(--conm)"></i>C = conmutable</span>
+  </div>
+  <div class="col" style="margin-top:26px">
+    <p class="note">Counted off the two <em>control</em> sheets (I02 Nivel&nbsp;1, I04 Nivel&nbsp;2) by locating every <code>interruptor</code> symbol &mdash; one dot per gang, a red <span style="color:var(--conm)">C</span> for each three&#8209;way. Nivel&nbsp;1 carries 18 plates including eight three&#8209;gang; Nivel&nbsp;2 carries nine. +LIGHTS&rsquo; own circuit schedule is the authoritative number and is worth asking for.</p>
+  </div>
+</section>
 
-<h2>Lighting control</h2>
-<div class="card lead">
-  <div class="ph">DIN<br>2&times;100W</div>
-  <div class="info">
-    <p class="name">Shelly Pro Dimmer 2PM <span class="qty">qty 23</span></p>
-    <p class="meta">$104.99 each · DIN rail, 2 dimming channels, trailing-edge, 100&nbsp;W per channel at 120&nbsp;V, power metering, Wi-Fi + Ethernet + Bluetooth, four switch inputs. 23 units cover ~45 circuits with a channel spare.</p>
-    <a class="buy" href="https://us.shelly.com/products/shelly-pro-dimmer-2pm">View at Shelly →</a>
+<section>
+  <div class="sec-head"><span class="tag">Finding</span><h2>Every fixture is 110&nbsp;V line&#8209;voltage &mdash; including the coves</h2></div>
+  <div class="col stack">
+    <p>The indirect lighting is not 24&nbsp;V tape. It is mains&#8209;voltage LED strip &mdash; <code>REGLETA XS 3W</code>, <code>REGLETA XS 9W</code>, <code>BOARD LED SLIM 4W</code>, <code>CINTA LED 9.6W</code>, all 2200&nbsp;K &mdash; sitting in 26&times;26 and 20&times;20 aluminium profiles (details D01&ndash;D05 on sheet&nbsp;I05).</p>
+    <p>So dimming has to happen by phase&#8209;cut at the circuit, which works only if those regletas are <strong>trailing&#8209;edge dimmable</strong>. Shelly dimmers are trailing&#8209;edge only. The quote doesn&rsquo;t say either way, and +LIGHTS has a 30&#8209;day production lead time. That single question decides the largest line in the parts list.</p>
   </div>
-</div>
-<div class="card">
-  <div class="ph">0&ndash;10V<br>PM</div>
-  <div class="info">
-    <p class="name">Shelly Pro Dimmer 0/1-10V PM <span class="qty">conditional, 2–4</span></p>
-    <p class="meta">$99.99 each · only needed if the long cove runs move to 24&nbsp;V tape on remote 0–10&nbsp;V drivers. The wattage ceiling then belongs to the driver rather than the dimmer, which matters for the two runs that come out at 609&nbsp;W and 504&nbsp;W.</p>
-    <a class="buy" href="https://us.shelly.com/products/shelly-pro-dimmer-0-1-10v-pm">View at Shelly →</a>
-  </div>
-</div>
-<div class="card">
-  <div class="ph">PLUG<br>1800W</div>
-  <div class="info">
-    <p class="name">Shelly Plug US Gen4 <span class="qty">qty 5</span></p>
-    <p class="meta">For the five table lamps that switch at the fixture and sit on a plain outlet — on/off and metering, no dimming needed.</p>
-    <a class="buy" href="https://us.shelly.com/">View at Shelly →</a>
-  </div>
-</div>
-<div class="card muted-item">
-  <img src="photos/dimmer-shelly-plus-wall.jpg" alt="">
-  <div class="info">
-    <p class="name">Shelly Plus Wall Dimmer UL <span class="qty">superseded</span></p>
-    <p class="meta">$32.99 · in-wall retrofit dimmer. Kept on the list as a fallback for one-off retrofit points, but it can't be the main approach — see the note above about three-gang plates.</p>
-    <a class="buy" href="https://www.amazon.com/dp/B0BLZ79G4Q">View on Amazon →</a>
-  </div>
-</div>
-<div class="note">
-  <strong>Wall switches:</strong> nothing smart needed at the plate — the intelligence is in the panel. Worth deciding early whether the finish switches are <strong>momentary</strong> (press to toggle, hold to dim) or conventional latching (works, but loses hold-to-dim).
-</div>
 
-<h2>Networking</h2>
-<div class="card">
-  <img src="photos/router-flint2.jpg" alt="">
-  <div class="info">
-    <p class="name">GL.iNet GL-MT6000 (Flint 2) Wi-Fi 6 Router <span class="qty">qty 2</span></p>
-    <p class="meta">$169.99 each · one as main router, one upstairs in access-point mode on an Ethernet backhaul. The Flint 2 has no dedicated backhaul radio, so it cannot truly mesh — the cable between floors is what makes roaming work.</p>
-    <a class="buy" href="https://www.amazon.com/dp/B0CP7S3117">View on Amazon →</a>
+  <div style="margin-top:34px">
+    <h3 style="margin-bottom:4px">Two runs sit far above the per&#8209;channel ceiling</h3>
+    <p class="ui" style="font-size:.85rem;color:var(--ink-3);margin-bottom:20px">A Shelly Dimmer Gen4 carries 150&nbsp;W of dimmable LED per circuit.</p>
+    <div class="loads">
+      <div class="load"><span class="name">Sala, indirecta en cielo <span class="ref">L2</span></span><span class="bar"><span class="fill" style="width:100%"></span></span><span class="w">609 W</span></div>
+      <div class="load"><span class="name">Vestier, entrepaños <span class="ref">L20</span></span><span class="bar"><span class="fill" style="width:82.8%"></span></span><span class="w">504 W</span></div>
+      <div class="load"><span class="name">Espejos, baños N1 <span class="ref">L8</span></span><span class="bar"><span class="fill" style="width:48.3%"></span></span><span class="w">294 W</span></div>
+      <div class="load"><span class="name">Balas MR16 N1 <span class="ref">L1</span></span><span class="bar"><span class="fill" style="width:46.3%"></span></span><span class="w">282 W</span></div>
+      <div class="load"><span class="name">Mobiliario N1 <span class="ref">L15</span></span><span class="bar"><span class="fill" style="width:39.1%"></span></span><span class="w">238 W</span></div>
+      <div class="load"><span class="name">Cocina, directa <span class="ref">L3</span></span><span class="bar"><span class="fill" style="width:25.9%"></span></span><span class="w">158 W</span></div>
+      <div class="load ok"><span class="name">Cabeceros N1 <span class="ref">L7</span></span><span class="bar"><span class="fill" style="width:23.0%"></span></span><span class="w">140 W</span></div>
+      <div class="ceiling"><span></span><span class="track"><span class="mark">150 W / circuit</span></span><span class="w" style="visibility:hidden">609 W</span></div>
+    </div>
+    <p class="col note" style="margin-top:22px">Each of these is one fixture <em>type</em>, already split over several circuits by the designer &mdash; how many, the sheets don&rsquo;t say. At 150&nbsp;W per module the sala cove needs at least five circuits and the vestier at least four. Either the design already splits them that far, or those runs move to remote 0&ndash;10&nbsp;V drivers, which also happens to be the only route to tunable white.</p>
   </div>
-</div>
-<div class="note">
-  <strong>24-port gigabit switch</strong> (~$80) and <strong>Cat6, keystones, a patch panel</strong> (~$150, eight drops). The Shelly Pro modules go on Ethernet rather than Wi-Fi — a metal DIN panel is a bad Wi-Fi story and every Pro unit has an RJ45.
-</div>
+</section>
 
-<h2>Panel &amp; relays</h2>
-<div class="card">
-  <img src="photos/relay-shelly-pro-2pm.jpg" alt="">
-  <div class="info">
-    <p class="name">Shelly Pro 2PM DIN-rail Relay</p>
-    <p class="meta">$119.99 · 2-channel, 25A, Wi-Fi + LAN, mounts on the same rail as the dimmers. For the heavy non-dimmable loads — water heater, pumps, a hard-off on the hot tub feed.</p>
-    <a class="buy" href="https://www.amazon.com/dp/B0B4HHMP6B">View on Amazon →</a>
+<section>
+  <div class="sec-head"><span class="tag">BOM</span><h2>Parts list</h2></div>
+  <div class="scroll">
+  <table>
+    <caption>USD, verified 3 September 2026, shipping to the Medellín address. Colombia is 110&nbsp;V / 60&nbsp;Hz, so US&#8209;market Shelly SKUs are the correct ones.</caption>
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Shelly Dimmer Gen4 US</strong><span class="spec">In&#8209;wall module, 38.5&times;43.5&times;17&nbsp;mm, UL certified. Trailing&#8209;edge, dimmable LED to 150&nbsp;W, neutral optional, Wi&#8209;Fi + Zigbee + Matter + BT, two switch inputs (S1/S2). One per circuit, behind the plate</span></td>
+        <td class="num">45</td><td class="num">49.99</td><td class="num">2,249.55</td>
+      </tr>
+      <tr>
+        <td>Shelly Bypass for Dimmer <span class="ref">contingency</span><span class="spec">Only needed on a circuit wired without neutral whose load is under 20&nbsp;W &mdash; and a lot of these circuits are that small. Avoided entirely if the electrician runs neutral to every box</span></td>
+        <td class="num">~10</td><td class="num">tbc</td><td class="num">tbc</td>
+      </tr>
+      <tr>
+        <td>Shelly Pro Dimmer 2PM <span class="ref">alternative</span><span class="spec">DIN rail, 2 channels, but only 100&nbsp;W/ch at 120&nbsp;V. Worth it only for circuits that do get home&#8209;run to the panel &mdash; on this job the in&#8209;wall part is smaller, cheaper per circuit and carries more load</span></td>
+        <td class="num">&mdash;</td><td class="num">104.99</td><td class="num">&mdash;</td>
+      </tr>
+      <tr>
+        <td><strong>Shelly Pro 2PM</strong> &mdash; relay<span class="spec">25&nbsp;A, 2&#8209;channel. Jacuzzi mains hard&#8209;off, water heater, pumps</span></td>
+        <td class="num">1</td><td class="num">119.99</td><td class="num">119.99</td>
+      </tr>
+      <tr>
+        <td><strong>Shelly 1PM Gen4</strong> &mdash; general purpose<span class="spec">16&nbsp;A with metering, bought as stock rather than assigned. Two 2&#8209;packs</span></td>
+        <td class="num">4</td><td class="num">27.99</td><td class="num">111.98</td>
+      </tr>
+      <tr>
+        <td><strong>GL.iNet Flint&nbsp;2</strong> (GL&#8209;MT6000)<span class="spec">OpenWrt, Wi&#8209;Fi 6. One router downstairs, one upstairs in AP mode on wired backhaul &mdash; the Flint&nbsp;2 has no dedicated backhaul radio, so it cannot truly mesh</span></td>
+        <td class="num">2</td><td class="num">169.99</td><td class="num">339.98</td>
+      </tr>
+      <tr>
+        <td><strong>Mac mini (M4)</strong><span class="spec">House server and local AI inference. Direct from Apple &mdash; config still open</span></td>
+        <td class="num">1</td><td class="num">599+</td><td class="num">599+</td>
+      </tr>
+      <tr>
+        <td><strong>Gigabit switch, 8&#8209;port</strong> + Zigbee coordinator<span class="spec">The in&#8209;wall modules are wireless, so the big panel switch is no longer needed. A Zigbee coordinator on the Mac mini is worth it though &mdash; 45 dimmers is a lot of Wi&#8209;Fi clients, and Gen4 speaks Zigbee</span></td>
+        <td class="num">1 ea</td><td class="num">~30 / ~35</td><td class="num">~65</td>
+      </tr>
+      <tr>
+        <td><strong>Cat6, keystones, patch panel</strong><span class="spec">Six drops: media centres &times;2, Mac mini, upstairs AP, terraza, spare</span></td>
+        <td class="num">1 lot</td><td class="num">~120</td><td class="num">~120</td>
+      </tr>
+      <tr>
+        <td><strong>Shelly Plug US Gen4</strong><span class="spec">For the five <em>luminaria de mesa con interruptor propio</em> on the plans &mdash; lamps switched at the fixture, on a plain outlet</span></td>
+        <td class="num">5</td><td class="num">tbc</td><td class="num">tbc</td>
+      </tr>
+      <tr>
+        <td><strong>ESP32 kit</strong> &mdash; shades, jacuzzi, leak sensors<span class="spec">433&nbsp;MHz transceiver already owned. Plus an opto board for the jacuzzi topside tap and four DIY water sensors. Parts from didacticaselectronicas.com</span></td>
+        <td class="num">1 lot</td><td class="num">~120</td><td class="num">~120</td>
+      </tr>
+      <tr>
+        <td>Shelly Pro Dimmer 0/1&#8209;10V PM <span class="ref">conditional</span><span class="spec">Only if the big cove runs move to 24&nbsp;V tape on remote drivers. The wattage ceiling then belongs to the driver, not the Shelly</span></td>
+        <td class="num">2&ndash;4</td><td class="num">99.99</td><td class="num">200&ndash;400</td>
+      </tr>
+      <tr>
+        <td>GLEDOPTO Elite + Pautix strip samples <span class="ref">conditional</span><span class="spec">One of each, to qualify addressable tunable white before any bulk order</span></td>
+        <td class="num">3</td><td class="num">36&ndash;40</td><td class="num">110.53</td>
+      </tr>
+    </tbody>
+    <tfoot><tr><td colspan="3">Core scope, before shipping and import duty</td><td class="num">≈ $3,750</td></tr></tfoot>
+  </table>
   </div>
-</div>
-<div class="card">
-  <img src="photos/relay-shelly-1pm-gen4.jpg" alt="">
-  <div class="info">
-    <p class="name">Shelly 1PM Gen4 — general-purpose relay <span class="qty">qty 4</span></p>
-    <p class="meta">$55.99 per 2-pack (buy 2) · 16A, Wi-Fi/Zigbee/Matter, power metering. Bought as stock rather than assigned — for whatever turns up mid-project.</p>
-    <a class="buy" href="https://www.amazon.com/dp/B0F923K4CG">View on Amazon →</a>
+  <div class="col stack" style="margin-top:30px">
+    <h3>Behind the plate, not in the panel</h3>
+    <p>The first pass at this assumed centralised DIN&#8209;rail dimming, on the grounds that eight of the plates are three&#8209;gang and three modules would not fit in one box. That was wrong on the part choice. The <strong>Shelly Dimmer Gen4</strong> is a 38.5&times;43.5&times;17&nbsp;mm module &mdash; roughly the footprint of two stacked poker chips &mdash; and three of them in a deep three&#8209;gang box is tight but ordinary.</p>
+    <p>It is the better part on the numbers too: <strong>150&nbsp;W of dimmable LED per circuit</strong> against 100&nbsp;W per channel for the DIN unit at 120&nbsp;V, $49.99 per circuit against $52.50, and it keeps the useful trick &mdash; two switch inputs (S1/S2) per module, so the 24 <em>conmutable</em> positions still need <strong>no traveller wiring at all</strong>. Both switch locations land on the same module.</p>
+    <p>And it removes the hard part. Nothing has to be home&#8209;run to the panel, so this no longer depends on winning an argument with the electrical designer about topology &mdash; the electricians wire the way they were going to wire. What is left is a much smaller ask: <strong>neutral in every switch box, and boxes deep enough to take a module behind the plate</strong> (the three&#8209;gang positions especially). Neutral is technically optional on the Gen4, but a no&#8209;neutral circuit under 20&nbsp;W needs a bypass, and a lot of these circuits are 3&ndash;21&nbsp;W. Running the neutral is far cheaper than fitting bypasses later.</p>
   </div>
-</div>
-<div class="note">
-  <strong>Panel space:</strong> the dimmers alone are about 25 DIN modules. Budget <strong>36 free modules minimum</strong> — realistically a dedicated automation sub-panel beside the breakers, with neutral and earth on that rail, ventilation, and one or two RJ45 drops to it.
-</div>
+</section>
 
-<h2>Compute</h2>
-<div class="note">
-  <strong>Mac Mini (M4)</strong> — for local AI model inference and running the house server. Config (M4 vs M4 Pro, RAM/storage) still TBD. Buy direct from apple.com.
-</div>
-
-<h2>LED lighting</h2>
-<div class="note">
-  The lighting package already specifies all 164&nbsp;m of cove and indirect lighting as fixed 2200&nbsp;K, 110&nbsp;V strip, so this addressable gear no longer covers those runs. It stays on the list for accent lighting outside that scope, and as the route to tunable white if the long runs move to 24&nbsp;V. <strong>Buy one of each as a sample</strong> and confirm the CCT strip drives cleanly off the controller before any bulk order.
-</div>
-<div class="card">
-  <img src="photos/led-pautix-rgb-addressable.jpg" alt="">
-  <div class="info">
-    <p class="name">Pautix RGB Smart IC COB Strip <span class="qty">sample</span></p>
-    <p class="meta">$36.99 · individually addressable, color/animated effects</p>
-    <a class="buy" href="https://www.amazon.com/dp/B0C36FLGM9">View on Amazon →</a>
+<section>
+  <div class="sec-head"><span class="tag">Before rough&#8209;in</span><h2>Three decisions with an expiry date</h2></div>
+  <div class="decisions">
+    <div class="decision">
+      <h3>Confirm the regletas are trailing&#8209;edge dimmable</h3>
+      <span class="when">+LIGHTS &middot; 30&#8209;day lead</span>
+      <p>If they are leading&#8209;edge only, or not dimmable at all, the largest line in the parts list changes. Ask before the production run starts. The quote itself is valid 15 days from 27 August.</p>
+    </div>
+    <div class="decision">
+      <h3>Neutral in every switch box, and deep boxes</h3>
+      <span class="when">Before wiring</span>
+      <p>A module sits behind each plate, so the box has to hold it: neutral present, and enough depth &mdash; particularly at the eight three&#8209;gang positions, which take three modules. Without neutral, every circuit under 20&nbsp;W needs a bypass, and most of these are.</p>
+    </div>
+    <div class="decision">
+      <h3>Momentary switches, or conventional?</h3>
+      <span class="when">Before finishes</span>
+      <p>Momentary (<em>pulsador</em>) gives press&#8209;to&#8209;toggle and hold&#8209;to&#8209;dim. Conventional latching switches work too but lose hold&#8209;to&#8209;dim. Either is fine &mdash; it just has to be decided before the finish switches are ordered.</p>
+    </div>
+    <div class="decision">
+      <h3>Wi&#8209;Fi or Zigbee for the 45 dimmers</h3>
+      <span class="when">Before commissioning</span>
+      <p>The Gen4 speaks both, but one at a time. Forty&#8209;five Wi&#8209;Fi clients is a lot to hang off two routers; Zigbee keeps them off the Wi&#8209;Fi entirely and wants a coordinator on the Mac mini. Not urgent for the wiring, but it decides one small purchase.</p>
+    </div>
   </div>
-</div>
-<div class="card">
-  <div class="ph">CCT<br>2700&ndash;<br>6500K</div>
-  <div class="info">
-    <p class="name">Pautix CCT Smart IC COB Strip <span class="qty">sample</span></p>
-    <p class="meta">$39.55 · individually addressable, tunable white 2700–6500K, no RGB</p>
-    <a class="buy" href="https://www.amazon.com/dp/B0DWXGQ2CQ">View on Amazon →</a>
+</section>
+
+<section>
+  <div class="es">
+    <div class="eyebrow">Para Santiago &mdash; reenviar al diseñador eléctrico</div>
+    <h2>Requisitos eléctricos para la automatización</h2>
+    <p style="margin-top:14px">Contamos 27 puntos de interruptor y 57 circuitos de mando en las láminas I02 e I04, es decir ≈45 circuitos de iluminación controlables y ≈2.9&nbsp;kW instalados, todo a 110&nbsp;V. La automatización se hará con un módulo <strong>Shelly Dimmer Gen4</strong> (38.5&times;43.5&times;17&nbsp;mm) <strong>detrás de cada placa de interruptor</strong>. El cableado sigue siendo el convencional &mdash; no pedimos cambiar la topología.</p>
+    <ol>
+      <li><strong>Neutro en todas las cajas de interruptor.</strong> Es la petición principal. El módulo funciona sin neutro, pero cualquier circuito de menos de 20&nbsp;W requeriría un <em>bypass</em> adicional, y la mayoría de estos circuitos están entre 3&nbsp;W y 21&nbsp;W. Llevar el neutro sale mucho más barato.</li>
+      <li><strong>Cajas profundas en cada punto de interruptor</strong> &mdash; el módulo va alojado detrás de la placa. Especialmente en los ocho puntos triples del Nivel&nbsp;1, que llevan tres módulos en una sola caja.</li>
+      <li><strong>Los circuitos conmutables no requieren cableado de 3 vías.</strong> Cada módulo tiene dos entradas de mando (S1 y S2), así que los dos puntos de interruptor se conectan al mismo módulo. Esto <em>simplifica</em> el cableado respecto al plano actual.</li>
+      <li><strong>Definir el tipo de interruptor:</strong> momentáneo (pulsador, permite mantener para atenuar) o convencional. Cualquiera funciona, pero hay que decidirlo antes de comprar los acabados.</li>
+      <li><strong>Para +LIGHTS:</strong> ¿las regletas de 110&nbsp;V admiten atenuación por corte de fase descendente (<em>trailing edge</em>)? ¿Cuál es el cuadro de circuitos? ¿Cómo están segmentados los tramos de sala (609&nbsp;W) y vestier (504&nbsp;W) frente al límite de 150&nbsp;W por circuito &mdash; la sala necesita al menos cinco circuitos y el vestier al menos cuatro? ¿Existe la opción de suministrarlos como cinta de 24&nbsp;V con driver remoto 0&ndash;10&nbsp;V en el mismo perfil?</li>
+      <li><strong>Discrepancia menor:</strong> la cotización lista la luminaria lineal tubular (L4) en 72&nbsp;W; la convención de la lámina I01 dice 48&nbsp;W para la misma luminaria.</li>
+    </ol>
   </div>
-</div>
-<div class="card">
-  <img src="photos/wled-controller-gledopto-elite6.jpg" alt="">
-  <div class="info">
-    <p class="name">GLEDOPTO Elite 6-Channel WLED Controller <span class="qty">sample</span></p>
-    <p class="meta">$33.99 · drives multiple LED strip runs from one controller, Ethernet + Wi-Fi</p>
-    <a class="buy" href="https://www.amazon.com/dp/B0H6FSNVGW">View on Amazon →</a>
+</section>
+
+<section>
+  <div class="sec-head"><span class="tag">ER 14074&#8209;2026</span><h2>Fixture schedule</h2></div>
+  <div class="scroll">
+  <table>
+    <caption>Thirty types across two levels, from the +LIGHTS quote. Circuit load is quantity &times; the wattage on the I01 / I03 legends. Quote total COP&nbsp;$65,862,161 including installation &mdash; the automation layer is roughly a quarter of the lighting spend.</caption>
+    <thead><tr><th>Ref</th><th>Fixture</th><th class="num">Qty</th><th class="num">Load</th></tr></thead>
+    <tbody>
+      <tr><td class="ref">L1</td><td>Bala cónica de incrustar MR16 6W 2700K 35° negro &mdash; general</td><td class="num">47 und</td><td class="num">282 W</td></tr>
+      <tr><td class="ref">L2</td><td>Indirecta en cielo, perfil 26&times;26, Board LED XS 3W &mdash; sala</td><td class="num">58 ml</td><td class="num">609 W</td></tr>
+      <tr><td class="ref">L3</td><td>Directa en cielo, perfil 26&times;26, Board LED XS 9W &mdash; cocina</td><td class="num">5 ml</td><td class="num">158 W</td></tr>
+      <tr><td class="ref">L4</td><td>Luminaria lineal, tubo sandblasting con herrajes en madera, 226 cm</td><td class="num">1 und</td><td class="num">72 W</td></tr>
+      <tr><td class="ref">L5</td><td>Bala de incrustar IP65 2700K &mdash; duchas y nichos</td><td class="num">7 und</td><td class="num">21 W</td></tr>
+      <tr><td class="ref">L6</td><td>Aplique para pérgola 10&times;10&times;10, 7W negro</td><td class="num">3 und</td><td class="num">21 W</td></tr>
+      <tr><td class="ref">L7</td><td>Indirecta en cabeceros, perfil 20&times;20, Board LED Slim 4W</td><td class="num">10 ml</td><td class="num">140 W</td></tr>
+      <tr><td class="ref">L8</td><td>Indirecta en espejo, sin perfil, Board LED Slim 4W &mdash; baños</td><td class="num">21 ml</td><td class="num">294 W</td></tr>
+      <tr><td class="ref">L9</td><td>Indirecta cielo&ndash;columna, perfil 20&times;20, cinta LED 9.6W</td><td class="num">2 ml</td><td class="num">19 W</td></tr>
+      <tr><td class="ref">L10</td><td>Luminaria de pie Ø40, tela madre selva, E27 5W &mdash; sala</td><td class="num">1 und</td><td class="num">5 W</td></tr>
+      <tr><td class="ref">L11</td><td>Luminaria de mesa con brazo, Board LED 6W 3000K &mdash; escritorio</td><td class="num">1 und</td><td class="num">6 W</td></tr>
+      <tr><td class="ref">L12</td><td>Luminaria de mesa con forma de hongo Ø30, Board LED 4&times;6W</td><td class="num">2 und</td><td class="num">48 W</td></tr>
+      <tr><td class="ref">L13</td><td>Descolgada con forma de cono Ø20, E27 5W</td><td class="num">1 und</td><td class="num">5 W</td></tr>
+      <tr><td class="ref">L14</td><td>Descolgada circular plana Ø20, Omicron Ring 6W</td><td class="num">2 und</td><td class="num">12 W</td></tr>
+      <tr><td class="ref">L15</td><td>Indirecta en mobiliario, perfil 20&times;20, Board LED Slim 4W &mdash; entrepaños</td><td class="num">17 ml</td><td class="num">238 W</td></tr>
+      <tr><td class="ref">L16</td><td>Aplique de pared cilíndrico arriba/abajo IP65 &mdash; baño social</td><td class="num">1 und</td><td class="num">6 W</td></tr>
+      <tr><td class="ref">L17</td><td>Bala LED de incrustar 3W &mdash; circulaciones</td><td class="num">7 und</td><td class="num">21 W</td></tr>
+      <tr><td class="ref">L18</td><td>Descolgada cilíndrica Ø7&times;50, 6W &mdash; mesas</td><td class="num">2 und</td><td class="num">12 W</td></tr>
+      <tr><td class="ref">L19</td><td>Bala cónica de incrustar MR16 6W &mdash; general, nivel 2</td><td class="num">9 und</td><td class="num">54 W</td></tr>
+      <tr><td class="ref">L20</td><td>Indirecta en mobiliario, perfil 20&times;20, Slim 4W &mdash; vestier</td><td class="num">36 ml</td><td class="num">504 W</td></tr>
+      <tr><td class="ref">L21</td><td>Indirecta en cabeceros, perfil 20&times;20, Slim 4W</td><td class="num">7 ml</td><td class="num">98 W</td></tr>
+      <tr><td class="ref">L22</td><td>Indirecta en espejo, Slim 4W &mdash; baños</td><td class="num">8 ml</td><td class="num">112 W</td></tr>
+      <tr><td class="ref">L23</td><td>Bala de incrustar IP65 &mdash; ducha</td><td class="num">1 und</td><td class="num">3 W</td></tr>
+      <tr><td class="ref">L24</td><td>Aplique para pérgola 10&times;10&times;10, 7W</td><td class="num">4 und</td><td class="num">28 W</td></tr>
+      <tr><td class="ref">L25</td><td>Aplique de pared tipo Ícaro IP65 &mdash; muros en terraza</td><td class="num">3 und</td><td class="num">21 W</td></tr>
+      <tr><td class="ref">L26</td><td>Luminaria de piso tipo farol, Omicron Ring 6W &mdash; terraza</td><td class="num">5 und</td><td class="num">30 W</td></tr>
+      <tr><td class="ref">L27</td><td>Luminaria de piso con caperuza Ø40&times;200, E27 5W &mdash; sala</td><td class="num">2 und</td><td class="num">10 W</td></tr>
+      <tr><td class="ref">L28</td><td>Luminaria de mesa con brazo, Board LED 6W &mdash; escritorio</td><td class="num">2 und</td><td class="num">12 W</td></tr>
+      <tr><td class="ref">L29</td><td>Bala LED de incrustar 3W &mdash; sala, vestier, circulaciones</td><td class="num">11 und</td><td class="num">33 W</td></tr>
+      <tr><td class="ref">L30</td><td>Luminaria exterior tipo estaca, MR16 multivoltaje 2200K &mdash; jardines</td><td class="num">3 und</td><td class="num">15 W</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">Plus 279 installation points (line I1)</td><td class="num">&mdash;</td><td class="num">≈ 2,890 W</td></tr></tfoot>
+  </table>
   </div>
-</div>
+</section>
 
-<h2>Roller shades &amp; sensors</h2>
-<div class="note">
-  Shades communicate over 433MHz RF. Plan is an ESP32 + 433MHz transceiver to capture and replay the existing remote codes. <span class="status-have">already have the parts</span>
-</div>
-<div class="note">
-  Also on the ESP32 pile: four DIY water/leak sensors, and an opto board for tapping a hot-tub topside panel's button matrix. A mains relay on a hot tub is a hard-off only — it does not turn functions on, because the tub's own board decides what runs once it has power.
-</div>
-
-<h2>Windows</h2>
-<div class="note">
-  Ceramic window film (not dyed/metallic) at 50–70% visible light transmission for the large windows. On older glass, have it professionally cleaned and polished first — imperfections only show up once the film is on, and that is expensive to undo.
-</div>
-
-<h2>Rough total</h2>
-<div class="total"><span>Core scope, before shipping and import duty</span> &asymp; $4,100</div>
-
-<h2>Confirm before ordering</h2>
-<div class="note">
-  <ol class="asks">
-    <li><strong>Is the 110&nbsp;V LED strip trailing-edge dimmable?</strong> If it is leading-edge only, or not dimmable, the largest line above changes. Ask before the fixtures go into production.</li>
-    <li><strong>Get the circuit schedule from the lighting designer.</strong> The ~45 above is counted off the switch symbols on the control drawings; their own number is authoritative and moves the dimmer quantity directly.</li>
-    <li><strong>How are the long runs split?</strong> Two fixture types come out at 609&nbsp;W and 504&nbsp;W against a 100&nbsp;W per-channel ceiling. Either they divide across more circuits, or they move to remote 0–10&nbsp;V drivers.</li>
-    <li><strong>Star-wire the lighting circuits back to the panel</strong> — this has to be decided at rough-in, not after.</li>
-  </ol>
-</div>
+<section>
+  <div class="sec-head"><span class="tag">Gaps</span><h2>Not in this package</h2></div>
+  <div class="col stack">
+    <p>There is <strong>no electrical plan</strong> &mdash; no panel schedule, no breaker list, no power outlets, no circuit numbering, no wire sizing. This is a lighting package only, which is exactly why the topology question above is still open rather than already decided against us.</p>
+    <p>Also absent: anything on roller shades, curtains or the motorised projector screen; any networking or data layout. The jacuzzi appears on sheet&nbsp;I04 as an architectural object on the Nivel&nbsp;2 terraza, beside the pergola and a <em>cuarto de máquinas</em>, with no electrical detail. Those all stay on our side of the line: RF capture for the shades, a topside button&#8209;matrix tap for the jacuzzi, and the Cat6 plan for the network.</p>
+  </div>
+</section>
 
 <footer>
-  Living document — items, prices and links may change. Prices checked 3 September 2026.
+  Sources &mdash; ER 14074&#8209;2026 (+LIGHTS S.A.S., 27.08.2026) &middot; PI &amp; PR APTO FOREVER V1 (24.08.2026), sheets I01&ndash;I05 &middot; site walk&#8209;through 06.08.2026<br>
+  Prices us.shelly.com and amazon.com, checked 03.09.2026 &middot; Colombia 110&nbsp;V / 60&nbsp;Hz
 </footer>
 
 </div>
